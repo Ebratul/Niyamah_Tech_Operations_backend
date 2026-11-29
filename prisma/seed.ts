@@ -1,13 +1,13 @@
-import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
 import { readFileSync } from 'node:fs';
 import { Prisma, PrismaClient } from '../src/generated/prisma/client.js';
-import { mysqlConfig } from '../src/app/lib/databaseConfig.js';
+import { postgresConfig } from '../src/app/lib/databaseConfig.js';
 
 dotenv.config({ quiet: true });
 
-const prisma = new PrismaClient({ adapter: new PrismaMariaDb(mysqlConfig(process.env.DATABASE_URL!, process.env.DATABASE_CA_CERT)) });
+const prisma = new PrismaClient({ adapter: new PrismaPg(postgresConfig(process.env.DATABASE_URL!)) });
 
 const readData = <T>(file: string) => JSON.parse(readFileSync(new URL(`./data/${file}`, import.meta.url), 'utf8')) as T;
 
@@ -82,90 +82,30 @@ const project = (name: string, image: string, slug: string, category = ecommerce
   ...detailsFor(slug),
 });
 
+// Demo projects for fictional clients. Replace them under Portfolio in the admin panel.
 const projects = ordered([
-  project('Trishna Fashion', 'trishna-fashion', 'trishna-fashion-selocommerce-ecommerce-website', t('SeloCommerce E-commerce', 'SeloCommerce ই-কমার্স')),
-  project('Academy Nafia Shop', 'academy-nafia-shop', 'academy-nafia-online-bookstore', t('Educational E-commerce Website', 'শিক্ষামূলক ই-কমার্স ওয়েবসাইট')),
-  project('My AT Shop', 'my-at-shop', 'organic-products-ecommerce-website'),
-  project('AR Mehendi Design', 'ar-mehendi', 'ar-mehendi-design-ecommerce-website'),
-  project('OneStop Mart BD', 'onestop-mart', 'onestop-mart-bd-ecommerce-website', t('WordPress E-commerce', 'ওয়ার্ডপ্রেস ই-কমার্স')),
-  project('tasin.world', 'tasin-world', 'tasin-world-ecommerce-website'),
-  project('neqvix.com', 'neqvix', 'neqvix-ecommerce-website'),
-  project('Saltfoodmart.com', 'saltfoodmart', 'saltfoodmartcom'),
-  project('Taskbazar.com', 'taskbazar', 'taskbazarcom', t('Web Application', 'ওয়েব অ্যাপ্লিকেশন')),
-  project('Sabazarshop.com', 'sabazarshop', 'sabazarshopcom'),
-  project('Muqarraboon.com', 'muqarraboon', 'muqarrabooncom'),
-  project('Arabianfragrancebd.com', 'arabianfragrancebd', 'arabianfragrancebdcom'),
-  project('academynafia.com', 'academynafia', 'academy-nafia-website-design', t('E-learning Platform', 'ই-লার্নিং প্ল্যাটফর্ম')),
-  project('infixx.com', 'infixx', 'infixxcom', t('Service Website', 'সার্ভিস ওয়েবসাইট')),
-  project('bakemasterbd.com', 'bakemasterbd', 'bakemasterbdcom'),
-  project('Gigaloy.com', 'gigaloy', 'gigaloy-website', t('Solution', 'সলিউশন')),
+  project('GreenLeaf Organics', 'greenleaf-organics', 'greenleaf-organics-ecommerce-website', ecommerce),
+  project('Medina Fashion House', 'medina-fashion-house', 'medina-fashion-house-online-store', t('Online Clothing Store', 'অনলাইন পোশাকের স্টোর')),
+  project('BrightPath Academy', 'brightpath-academy', 'brightpath-academy-school-website', t('School Website', 'স্কুল ওয়েবসাইট')),
+  project('CareFirst Dental Clinic', 'carefirst-dental', 'carefirst-dental-clinic-website', t('Business Website', 'বিজনেস ওয়েবসাইট')),
+  project('SwiftRide Courier', 'swiftride-courier', 'swiftride-courier-landing-page', t('Landing Page', 'ল্যান্ডিং পেজ')),
+  project('UrbanNest Interiors', 'urbannest-interiors', 'urbannest-interiors-website', t('Business Website', 'বিজনেস ওয়েবসাইট')),
 ]);
 
-// Videos are not in git: copy uploads/reviews to the server when deploying (see README),
-// or set REVIEW_VIDEO_BASE when they are hosted elsewhere
-const VIDEO_BASE = process.env.REVIEW_VIDEO_BASE ?? '/uploads/reviews';
+// Demo reviews: message screenshots from the fictional clients above. Video reviews are added from the admin panel.
+const review = (name: string, slug: string, role: { en: string; bn: string }) => ({
+  kind: 'RESULT' as const,
+  name,
+  role,
+  avatar: `/images/avatars/${slug}.webp`,
+  image: `/images/reviews/${slug}.webp`,
+});
 
 const testimonials = ordered([
-  {
-    kind: 'VIDEO' as const,
-    name: 'Bismillahdryfoods',
-    role: ecommerce,
-    avatar: '/images/avatars/bismillah.webp',
-    image: '/images/avatars/bismillah.webp',
-    videoUrl: `${VIDEO_BASE}/bismillahdryfoods.mp4`,
-  },
-  {
-    kind: 'RESULT' as const,
-    name: 'MD. Arif Chowdhury',
-    role: ecommerce,
-    avatar: '/images/avatars/arif-chowdhury.webp',
-    image: '/images/reviews/arif-chowdhury.webp',
-  },
-  {
-    kind: 'VIDEO' as const,
-    name: 'Robb Abdur',
-    role: t('Supermarket Owner', 'সুপারমার্কেট মালিক'),
-    avatar: '/images/avatars/robb-abdur.webp',
-    image: '/images/avatars/robb-abdur.webp',
-    videoUrl: `${VIDEO_BASE}/saltfoodmart.mp4`,
-  },
-  {
-    kind: 'VIDEO' as const,
-    name: 'Tanim Ahmed Arif',
-    role: t('Digital Marketer', 'ডিজিটাল মার্কেটার'),
-    avatar: '/images/avatars/tanim-ahmed-arif.webp',
-    image: '/images/avatars/tanim-ahmed-arif.webp',
-    videoUrl: `${VIDEO_BASE}/tanim-ahmed-arif.mp4`,
-  },
-  {
-    kind: 'RESULT' as const,
-    name: 'Aromic BD Perfume',
-    role: ecommerce,
-    avatar: '/images/avatars/aromic.webp',
-    image: '/images/reviews/aromic.webp',
-  },
-  {
-    kind: 'RESULT' as const,
-    name: 'NEQVIX',
-    role: ecommerce,
-    avatar: '/images/avatars/neqvix.webp',
-    image: '/images/reviews/neqvix.webp',
-  },
-  {
-    kind: 'VIDEO' as const,
-    name: 'infixx',
-    role: t('Service Business', 'সার্ভিস ব্যবসা'),
-    avatar: '/images/avatars/infixx.webp',
-    image: '/images/avatars/infixx-poster.webp',
-    videoUrl: `${VIDEO_BASE}/infixx.mp4`,
-  },
-  {
-    kind: 'RESULT' as const,
-    name: 'Tasin',
-    role: t('tasin.world', 'tasin.world'),
-    avatar: '/images/avatars/tasin.webp',
-    image: '/images/reviews/tasin.webp',
-  },
+  review('Farhan Kabir', 'farhan-kabir', t('Owner, GreenLeaf Organics', 'মালিক, GreenLeaf Organics')),
+  review('Sadia Islam', 'sadia-islam', t('Founder, Medina Fashion House', 'প্রতিষ্ঠাতা, Medina Fashion House')),
+  review('Dr. Rezaul Karim', 'rezaul-karim', t('CareFirst Dental Clinic', 'CareFirst Dental Clinic')),
+  review('Nabila Hossain', 'nabila-hossain', t('Principal, BrightPath Academy', 'অধ্যক্ষ, BrightPath Academy')),
 ]);
 
 const consultationButton = { en: 'Book A Free Consultation', bn: 'ফ্রি পরামর্শ বুক করুন' };
@@ -372,51 +312,235 @@ const faqs = ordered([
   },
 ]);
 
+// Demo team members. Replace them under Team in the admin panel.
 const team = ordered([
-  {
-    name: t('Md Anik Hossen', 'মো. অনিক হোসেন'),
-    role: t('Founder & CEO', 'প্রতিষ্ঠাতা ও সিইও'),
-    photo: '/images/team/anik-hossen.webp',
-  },
-  {
-    name: t('Md Bulbul Hossen', 'মো. বুলবুল হোসেন'),
-    role: t('Head Of Marketing', 'হেড অব মার্কেটিং'),
-    photo: '/images/team/bulbul-hossen.webp',
-  },
-  {
-    name: t('Kazi Estiaq Jacy', 'কাজী ইশতিয়াক জেসি'),
-    role: t('International Business Development Manager, Europe', 'আন্তর্জাতিক বিজনেস ডেভেলপমেন্ট ম্যানেজার, ইউরোপ'),
-    photo: '/images/team/estiaq-jacy.webp',
-  },
-  {
-    name: t('Ratanuzzaman Ripon', 'রতনুজ্জামান রিপন'),
-    role: t('Product Security Engineer', 'প্রোডাক্ট সিকিউরিটি ইঞ্জিনিয়ার'),
-    photo: '/images/team/ratanuzzaman-ripon.webp',
-  },
-  {
-    name: t('Muhammad Milon', 'মুহাম্মদ মিলন'),
-    role: t('Full-Stack MERN Developer', 'ফুল-স্ট্যাক MERN ডেভেলপার'),
-    photo: '/images/team/muhammad-milon.webp',
-  },
-  {
-    name: t('Hridoy Hossain', 'হৃদয় হোসেন'),
-    role: t('Website Developer', 'ওয়েবসাইট ডেভেলপার'),
-    photo: '/images/team/hridoy-hossain.webp',
-  },
+  { name: t('Arif Rahman', 'আরিফ রহমান'), role: t('Founder & CEO', 'প্রতিষ্ঠাতা ও সিইও'), photo: '/images/team/arif-rahman.webp' },
+  { name: t('Nusrat Jahan', 'নুসরাত জাহান'), role: t('Head of Design', 'হেড অব ডিজাইন'), photo: '/images/team/nusrat-jahan.webp' },
+  { name: t('Tanvir Hasan', 'তানভীর হাসান'), role: t('Lead Developer', 'লিড ডেভেলপার'), photo: '/images/team/tanvir-hasan.webp' },
+  { name: t('Mim Akter', 'মীম আক্তার'), role: t('Project Manager', 'প্রজেক্ট ম্যানেজার'), photo: '/images/team/mim-akter.webp' },
 ]);
 
 const clients = ordered(
   [
-    ['Abriyana', 'abriyana.webp'],
-    ['Gigaloy', 'gigaloy.webp'],
-    ['Taskbazar', 'taskbazar.webp'],
-    ['Sabazarshop', 'sabazarshop.webp'],
-    ['Infixx', 'infixx.webp'],
-    ['We Care Psychology Affiliates', 'we-care.webp'],
-    ['Middletown Chiropractic', 'middletown-chiropractic.webp'],
-    ['Simplified Nutrition 123', 'simplified-nutrition.webp'],
+    ['GreenLeaf Organics', 'greenleaf-organics.webp'],
+    ['Medina Fashion House', 'medina-fashion.webp'],
+    ['BrightPath Academy', 'brightpath-academy.webp'],
+    ['CareFirst Dental Clinic', 'carefirst-dental.webp'],
+    ['SwiftRide Courier', 'swiftride.webp'],
+    ['UrbanNest Interiors', 'urbannest.webp'],
   ].map(([name, logo]) => ({ name: name!, logo: `/images/clients/${logo}` })),
 );
+
+const products = ordered([
+  {
+    slug: 'restaurant-website-template',
+    name: t('Restaurant Website Template', 'রেস্টুরেন্ট ওয়েবসাইট টেমপ্লেট'),
+    summary: t(
+      'A ready-made restaurant website with a menu, photo gallery, table booking and WhatsApp ordering.',
+      'মেনু, ছবির গ্যালারি, টেবিল বুকিং ও হোয়াটসঅ্যাপ অর্ডারসহ রেডিমেড রেস্টুরেন্ট ওয়েবসাইট।',
+    ),
+    image: '/images/products/restaurant-website-template.webp',
+    type: 'website-template',
+    category: 'business-corporate',
+    pricing: 'PAID',
+    price: 49,
+    isFeatured: true,
+  },
+  {
+    slug: 'clinic-booking-starter',
+    name: t('Clinic Booking Starter', 'ক্লিনিক বুকিং স্টার্টার'),
+    summary: t(
+      'Appointment booking for clinics and salons, with reminders and a simple dashboard for staff.',
+      'ক্লিনিক ও সেলুনের জন্য অ্যাপয়েন্টমেন্ট বুকিং, রিমাইন্ডার আর স্টাফদের জন্য সহজ ড্যাশবোর্ডসহ।',
+    ),
+    image: '/images/products/clinic-booking-starter.webp',
+    type: 'custom-software',
+    category: 'management-systems',
+    pricing: 'CONTACT',
+  },
+]);
+
+const H = (text: string) => ({ type: 'heading', text });
+const P = (text: string) => ({ type: 'paragraph', text });
+const L = (...items: string[]) => ({ type: 'list', items });
+
+const blogPosts = [
+  {
+    slug: 'website-speed-checklist',
+    title: t('A 10-point checklist for a faster business website', 'দ্রুত বিজনেস ওয়েবসাইটের জন্য ১০টি চেকলিস্ট'),
+    excerpt: t(
+      'Slow pages lose customers. These ten checks find the usual causes in an afternoon.',
+      'ধীর পেজ গ্রাহক হারায়। এই দশটি চেক এক বিকেলেই সাধারণ কারণগুলো খুঁজে দেয়।',
+    ),
+    content: {
+      en: [
+        P('Most visitors leave a page that takes more than three seconds to load. The good news: the usual causes are easy to find.'),
+        H('The checklist'),
+        L('Compress images and serve WebP', 'Load only the fonts you use', 'Remove unused plugins and scripts', 'Use a CDN close to your customers', 'Cache pages that rarely change', 'Lazy-load images below the fold', 'Keep the first screen simple', 'Test on a mid-range phone, not only a laptop', 'Watch your Core Web Vitals monthly', 'Ask for help when the numbers stay red'),
+        P('Start with images: on most small business sites they are more than half of the page weight.'),
+      ],
+      bn: [
+        P('বেশিরভাগ ভিজিটর তিন সেকেন্ডের বেশি লোড নেওয়া পেজ ছেড়ে চলে যান। ভালো খবর হলো, সাধারণ কারণগুলো সহজেই খুঁজে পাওয়া যায়।'),
+        H('চেকলিস্ট'),
+        L('ছবি কমপ্রেস করুন ও WebP ব্যবহার করুন', 'শুধু যে ফন্ট লাগে সেটাই লোড করুন', 'অপ্রয়োজনীয় প্লাগইন ও স্ক্রিপ্ট সরান', 'গ্রাহকের কাছাকাছি CDN ব্যবহার করুন', 'কম বদলানো পেজ ক্যাশ করুন', 'নিচের ছবিগুলো দেরিতে লোড করুন', 'প্রথম স্ক্রিন সহজ রাখুন', 'শুধু ল্যাপটপে নয়, মাঝারি মানের ফোনে টেস্ট করুন', 'প্রতি মাসে Core Web Vitals দেখুন', 'সংখ্যা লাল থাকলে সাহায্য নিন'),
+        P('ছবি দিয়ে শুরু করুন: বেশিরভাগ ছোট ব্যবসার সাইটে পেজের অর্ধেকের বেশি ওজনই ছবির।'),
+      ],
+    },
+    cover: '/images/blog/website-speed-checklist.webp',
+    coverAlt: t('A speed score of 98 next to a checklist', 'চেকলিস্টের পাশে ৯৮ স্পিড স্কোর'),
+    tags: 'performance, seo',
+    category: t('Performance', 'পারফরম্যান্স'),
+    publishedAt: new Date('2026-11-10T09:00:00.000Z'),
+  },
+  {
+    slug: 'planning-your-first-online-store',
+    title: t('Planning your first online store in Bangladesh', 'বাংলাদেশে আপনার প্রথম অনলাইন স্টোরের পরিকল্পনা'),
+    excerpt: t(
+      'Products, payments, delivery and the admin panel: what to decide before the design starts.',
+      'পণ্য, পেমেন্ট, ডেলিভারি ও অ্যাডমিন প্যানেল: ডিজাইন শুরুর আগে যা ঠিক করবেন।',
+    ),
+    content: {
+      en: [
+        P('An online store is more than a website. Before the first design, decide how customers will pay, how orders reach them and who updates the products.'),
+        H('Four decisions to make first'),
+        L('Which products launch first, with photos and prices ready', 'Payment: cash on delivery, bKash, Nagad or cards', 'Delivery partners and charges inside and outside the city', 'Who on your team updates stock and prices'),
+        P('With these answers the design and build move quickly, and the store is ready to sell on day one.'),
+      ],
+      bn: [
+        P('অনলাইন স্টোর শুধু একটি ওয়েবসাইট নয়। প্রথম ডিজাইনের আগেই ঠিক করুন গ্রাহক কীভাবে পেমেন্ট করবেন, অর্ডার কীভাবে পৌঁছাবে আর পণ্য কে আপডেট করবেন।'),
+        H('প্রথমে চারটি সিদ্ধান্ত'),
+        L('কোন পণ্য দিয়ে শুরু, ছবি ও দামসহ', 'পেমেন্ট: ক্যাশ অন ডেলিভারি, বিকাশ, নগদ বা কার্ড', 'শহরের ভেতরে ও বাইরে ডেলিভারি পার্টনার ও চার্জ', 'টিমের কে স্টক ও দাম আপডেট করবেন'),
+        P('এই উত্তরগুলো থাকলে ডিজাইন ও ডেভেলপমেন্ট দ্রুত এগোয়, আর স্টোর প্রথম দিন থেকেই বিক্রির জন্য তৈরি থাকে।'),
+      ],
+    },
+    cover: '/images/blog/first-online-store.webp',
+    coverAlt: t('An online store on a laptop and a phone', 'ল্যাপটপ ও ফোনে একটি অনলাইন স্টোর'),
+    tags: 'e-commerce',
+    category: t('E-commerce', 'ই-কমার্স'),
+    publishedAt: new Date('2026-11-20T09:00:00.000Z'),
+  },
+].map((post) => ({ ...post, status: 'PUBLISHED' as const, authorName: 'Niyamah Tech Operations' }));
+
+const pages = [
+  {
+    slug: 'privacy-policy',
+    language: 'both',
+    title: t('Privacy Policy', 'প্রাইভেসি পলিসি'),
+    summary: t('How Niyamah Tech Operations collects and uses your information.', 'Niyamah Tech Operations কীভাবে আপনার তথ্য সংগ্রহ ও ব্যবহার করে।'),
+    content: {
+      en: [
+        P('This is a sample privacy policy for the demo site. Replace it under Website → Pages before going live.'),
+        H('What we collect'),
+        L('Your name, email and phone number when you send an inquiry', 'Messages you send through the contact form or chat', 'Basic, anonymous usage statistics'),
+        H('How we use it'),
+        P('We use your details only to reply to you and to deliver the work you ask for. We never sell your information.'),
+        H('Contact'),
+        P('Questions about your data? Write to hello@niyamah.com.'),
+      ],
+      bn: [
+        P('এটি ডেমো সাইটের একটি নমুনা প্রাইভেসি পলিসি। লাইভ করার আগে Website → Pages থেকে বদলে নিন।'),
+        H('আমরা যা সংগ্রহ করি'),
+        L('ইনকোয়ারি পাঠালে আপনার নাম, ইমেইল ও ফোন নম্বর', 'কন্টাক্ট ফর্ম বা চ্যাটে পাঠানো বার্তা', 'সাধারণ, পরিচয়হীন ব্যবহারের পরিসংখ্যান'),
+        H('আমরা যেভাবে ব্যবহার করি'),
+        P('আপনার তথ্য শুধু আপনাকে উত্তর দিতে ও আপনার চাওয়া কাজ করতে ব্যবহার করি। আমরা কখনো আপনার তথ্য বিক্রি করি না।'),
+        H('যোগাযোগ'),
+        P('আপনার তথ্য নিয়ে প্রশ্ন থাকলে hello@niyamah.com-এ লিখুন।'),
+      ],
+    },
+    inFooter: true,
+  },
+];
+
+// Site settings: the contact details, brand, pictures, menus and options the website reads. All demo values,
+// changed under Contact & Links, Brand, Images and Menu & Footer in the admin panel.
+const both = (en: string, bn: string) => ({ en, bn });
+const siteSettings: Record<string, Prisma.InputJsonValue> = {
+  contact: {
+    email: 'hello@niyamah.com',
+    phoneLocal: '01700-000000',
+    phoneBdLabel: '+880 1700-000000',
+    phoneItLabel: '',
+    whatsappNumber: '8801700000000',
+    facebook: 'https://www.facebook.com/niyamahtech',
+    instagram: 'https://www.instagram.com/niyamahtech/',
+    privacy: 'https://niyamah.com/en/privacy-policy',
+    tradeLicense: '',
+    dbid: '',
+  },
+  brand: {
+    siteName: 'Niyamah Tech Operations',
+    primaryColor: '#3cb371',
+    logoOnDark: '/images/brand/logo-white.png',
+    logoOnLight: '/images/brand/logo-dark.png',
+    favicon: '/images/brand/favicon.png',
+    shareImage: '/images/brand/share.png',
+    defaultTheme: 'light',
+  },
+  images: {
+    outcomeFounder: '/images/outcomes/founder.webp',
+    outcomeHandover: '/images/outcomes/client-handover.webp',
+    outcomeTeam: '/images/outcomes/team-at-work.webp',
+    serviceContactCard: '/images/services/contact-card.webp',
+    servicesClosingPreview: '/images/fan/preview.webp',
+    problems: '/images/services/optimization.webp',
+  },
+  navigation: {
+    header: [
+      { label: both('Service', 'সার্ভিস'), href: '/service' },
+      { label: both('Portfolio', 'পোর্টফোলিও'), href: '/project' },
+      { label: both('Products', 'প্রোডাক্ট'), href: '/products' },
+      { label: both('Pricing', 'প্রাইসিং'), href: '/pricing' },
+      { label: both('Case Studies', 'কেস স্টাডি'), href: '/case-studies' },
+      { label: both('Reviews', 'রিভিউ'), href: '/reviews' },
+      { label: both('Contact', 'যোগাযোগ'), href: '/contact' },
+      { label: both('Teams', 'টিম'), href: '/team' },
+    ],
+    headerButton: { href: '/contact' },
+    footerQuick: [
+      { label: both('Portfolio', 'পোর্টফোলিও'), href: '/project' },
+      { label: both('Products', 'প্রোডাক্ট'), href: '/products' },
+      { label: both('Pricing', 'প্রাইসিং'), href: '/pricing' },
+    ],
+    footerCompany: [
+      { label: both('Niyamah Tech Operations', 'Niyamah Tech Operations'), href: '/' },
+      { label: both('Insights', 'ইনসাইটস'), href: '/insights' },
+      { label: both('Teams', 'টিম'), href: '/team' },
+      { label: both('Privacy Policy', 'প্রাইভেসি পলিসি'), href: '/privacy-policy' },
+    ],
+    footerServices: [
+      { label: both('Custom Website Design', 'কাস্টম ওয়েবসাইট ডিজাইন'), href: '/services/custom-website-design' },
+      { label: both('E-commerce Development', 'ই-কমার্স ডেভেলপমেন্ট'), href: '/services/ecommerce-development' },
+      { label: both('Business Website Optimization', 'বিজনেস ওয়েবসাইট অপটিমাইজেশন'), href: '/services/business-website-optimization' },
+    ],
+    socials: [
+      { network: 'facebook', url: 'https://www.facebook.com/niyamahtech' },
+      { network: 'instagram', url: 'https://www.instagram.com/niyamahtech/' },
+      { network: 'linkedin', url: 'https://www.linkedin.com/company/niyamahtech' },
+    ],
+    offices: [{ name: both('Bangladesh', 'বাংলাদেশ'), address: both('Dhaka, Bangladesh', 'ঢাকা, বাংলাদেশ') }],
+    offered: ['reviews', 'company-links-2026-11'],
+  },
+  options: {
+    whatsappButton: true,
+    inquiryEmails: ['hello@niyamah.com'],
+    budgets: [
+      both('Less than $500', '$500-এর কম'),
+      both('$500 - $1,000', '$500 - $1,000'),
+      both('$1,000 - $3,000', '$1,000 - $3,000'),
+      both('$3,000 - $8,000', '$3,000 - $8,000'),
+      both('$8,000+', '$8,000+'),
+      both('Need consultation', 'পরামর্শ প্রয়োজন'),
+    ],
+  },
+};
+
+// Each setting is written only when it was never saved, so edits made in the admin panel are kept
+const seedSiteSettings = async () => {
+  for (const [key, value] of Object.entries(siteSettings)) {
+    const created = await prisma.siteSetting.createMany({ data: [{ key, value }], skipDuplicates: true });
+    console.log(created.count ? `Seeded site setting ${key}` : `Skipped site setting ${key}: already saved`);
+  }
+};
 
 // Tables are filled only when empty, so re-running the seed never overwrites content edited later
 const seedIfEmpty = async (label: string, count: () => Promise<number>, insert: () => Promise<unknown>) => {
@@ -483,6 +607,10 @@ const main = async () => {
   await seedIfEmpty('FAQs', () => prisma.faq.count(), () => prisma.faq.createMany({ data: faqs }));
   await seedIfEmpty('team', () => prisma.teamMember.count(), () => prisma.teamMember.createMany({ data: team }));
   await seedIfEmpty('clients', () => prisma.clientLogo.count(), () => prisma.clientLogo.createMany({ data: clients }));
+  await seedIfEmpty('products', () => prisma.product.count(), () => prisma.product.createMany({ data: products }));
+  await seedIfEmpty('blog posts', () => prisma.blogPost.count(), () => prisma.blogPost.createMany({ data: blogPosts }));
+  await seedIfEmpty('pages', () => prisma.page.count(), () => prisma.page.createMany({ data: pages }));
+  await seedSiteSettings();
 };
 
 main()

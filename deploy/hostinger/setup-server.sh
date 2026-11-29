@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-time setup of a fresh Ubuntu 22.04 or 24.04 server (a Hostinger VPS) for the whole Niyamah Tech Operations platform: the website,
-# the API, the AI service and MySQL, behind Nginx with free HTTPS certificates. Safe to run again: anything already done
+# the API, the AI service and PostgreSQL, behind Nginx with free HTTPS certificates. Safe to run again: anything already done
 # is left as it is, and existing .env files and database passwords are never replaced.
 #
 # Before running it, clone the three repositories (see README.md in this folder):
@@ -57,7 +57,7 @@ service_up() {
 say 'Installing system packages'
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -y -q curl git ca-certificates gnupg build-essential nginx mysql-server openssl cron
+apt-get install -y -q curl git ca-certificates gnupg build-essential nginx postgresql openssl cron
 [[ $SSL -eq 1 ]] && apt-get install -y -q certbot python3-certbot-nginx
 
 say 'Installing Node.js 22'
@@ -81,18 +81,17 @@ chown -R "$APP_USER:$APP_USER" "$ROOT"
 # Git refuses to work in folders owned by another user unless told they are safe
 sudo -u "$APP_USER" git config --global --add safe.directory '*' 2>/dev/null || true
 
-say 'Setting up MySQL'
-service_up mysql
-DB_FILE=/root/niyamah-tech-operations-mysql.txt
-if mysql -N -e "SELECT 1 FROM mysql.user WHERE user='niyamah_tech_operations' AND host='localhost'" | grep -q 1; then
-  echo "The niyamah_tech_operations MySQL user already exists; its password is in $DB_FILE"
+say 'Setting up PostgreSQL'
+service_up postgresql
+DB_FILE=/root/niyamah-tech-operations-postgres.txt
+psql_admin() { sudo -u postgres psql -v ON_ERROR_STOP=1 -qtA "$@"; }
+if [[ "$(psql_admin -c "SELECT 1 FROM pg_roles WHERE rolname='niyamah_tech_operations'")" == 1 ]]; then
+  echo "The niyamah_tech_operations PostgreSQL role already exists; its password is in $DB_FILE"
   DB_PASSWORD="$(sed -n 's/^password=//p' "$DB_FILE" 2>/dev/null || true)"
 else
   DB_PASSWORD="$(openssl rand -hex 24)"
-  mysql -e "CREATE DATABASE IF NOT EXISTS niyamah_tech_operations CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-            CREATE USER 'niyamah_tech_operations'@'localhost' IDENTIFIED BY '$DB_PASSWORD';
-            GRANT ALL PRIVILEGES ON niyamah_tech_operations.* TO 'niyamah_tech_operations'@'localhost';
-            FLUSH PRIVILEGES;"
+  psql_admin -c "CREATE ROLE niyamah_tech_operations LOGIN PASSWORD '$DB_PASSWORD'"
+  psql_admin -c "CREATE DATABASE niyamah_tech_operations OWNER niyamah_tech_operations ENCODING 'UTF8' TEMPLATE template0"
   umask 077
   printf 'user=niyamah_tech_operations\npassword=%s\ndatabase=niyamah_tech_operations\n' "$DB_PASSWORD" > "$DB_FILE"
   umask 022
@@ -112,7 +111,7 @@ if [[ ! -f "$ROOT/backend/.env" ]]; then
   cat > "$ROOT/backend/.env" <<EOF
 NODE_ENV=production
 PORT=5000
-DATABASE_URL=mysql://niyamah_tech_operations:${DB_PASSWORD}@127.0.0.1:3306/niyamah_tech_operations
+DATABASE_URL=postgresql://niyamah_tech_operations:${DB_PASSWORD}@127.0.0.1:5432/niyamah_tech_operations
 DATABASE_CONNECTION_LIMIT=10
 CORS_ORIGINS=${CORS}
 TRUST_PROXY_HOPS=1

@@ -1,7 +1,7 @@
 # Deploying Niyamah Tech Operations on a Hostinger VPS
 
 This folder puts the whole Niyamah Tech Operations platform on one Hostinger VPS: the website, the admin panel, the API, the AI service
-and the MySQL database, behind Nginx with free HTTPS certificates from Let's Encrypt.
+and the PostgreSQL database, behind Nginx with free HTTPS certificates from Let's Encrypt.
 
 ```mermaid
 flowchart LR
@@ -10,7 +10,7 @@ flowchart LR
     Nginx -- example.com --> Web[Website :3000]
     Nginx -- api.example.com --> API[API :5000]
     Web --> API
-    API --> MySQL[(MySQL :3306)]
+    API --> Postgres[(PostgreSQL :5432)]
     API --> Agent[AI service :8000]
     API --> Uploads[/uploads folder/]
   end
@@ -21,9 +21,9 @@ Only Nginx is reachable from the internet. The apps listen on `127.0.0.1`, and t
 
 | File | Purpose |
 | --- | --- |
-| `setup-server.sh` | One-time setup: packages, MySQL, `.env` files, Nginx, first build, start on boot, nightly job, HTTPS |
+| `setup-server.sh` | One-time setup: packages, PostgreSQL, `.env` files, Nginx, first build, start on boot, nightly job, HTTPS |
 | `deploy.sh` | Build and restart after every update (`--pull` fetches the latest code first) |
-| `copy-database.sh` | Copy the current database (for example from Aiven) into the server's MySQL |
+| `copy-database.sh` | Copy the current database (for example from Prisma Postgres) into the server's PostgreSQL |
 | `ecosystem.config.cjs` | PM2 settings for the three apps |
 | `nginx.conf.template` | Nginx sites for the website and the API |
 
@@ -88,9 +88,9 @@ bash /var/www/niyamah-tech-operations/backend/deploy/hostinger/setup-server.sh \
 
 It takes 5 to 10 minutes. At the end it prints the addresses and the first admin's email and password. It:
 
-1. Installs Nginx, MySQL 8, Node.js 22, PM2, uv and Certbot.
+1. Installs Nginx, PostgreSQL, Node.js 22, PM2, uv and Certbot.
 2. Creates a `niyamah_tech_operations` system user; the apps run as this user, never as root.
-3. Creates the `niyamah_tech_operations` database and a MySQL user with a random password (saved in `/root/niyamah-tech-operations-mysql.txt`).
+3. Creates the `niyamah_tech_operations` database and a PostgreSQL role with a random password (saved in `/root/niyamah-tech-operations-postgres.txt`).
 4. Writes `backend/.env`, `frontend/.env.production.local` and `agent/.env` with new random secrets. Existing files are
    never replaced, so the script is safe to run again.
 5. Builds the apps, applies the database migrations, fills the empty database with starter content and the first admin,
@@ -105,10 +105,10 @@ Open `https://example.com/admin`, sign in, and change the admin password under *
 To move the existing site instead of starting from the starter content, copy the database from its current host:
 
 ```bash
-bash /var/www/niyamah-tech-operations/backend/deploy/hostinger/copy-database.sh 'mysql://USER:PASSWORD@HOST:PORT/DATABASE' /root/ca.pem
+bash /var/www/niyamah-tech-operations/backend/deploy/hostinger/copy-database.sh 'postgresql://USER:PASSWORD@HOST:PORT/DATABASE?sslmode=require'
 ```
 
-The CA file is optional; Aiven offers it as "CA certificate" on the service page. The script reads the old database only,
+The script reads the old database only,
 saves a backup of the server's database first, then replaces it and applies any newer migrations. Afterwards:
 
 1. Put the old server's `AI_SECRETS_KEY` into `/var/www/niyamah-tech-operations/backend/.env`. Saved AI keys and the email password are
@@ -153,7 +153,7 @@ the running version keeps serving.
 The database stores only the paths of uploaded files, so back up both together, for example every night from cron:
 
 ```bash
-mysqldump --single-transaction niyamah_tech_operations | gzip > /root/backup/niyamah-tech-operations-$(date +%F).sql.gz
+sudo -u postgres pg_dump --format=custom niyamah_tech_operations > /root/backup/niyamah-tech-operations-$(date +%F).dump
 tar -czf /root/backup/uploads-$(date +%F).tgz -C /var/www/niyamah-tech-operations uploads
 ```
 

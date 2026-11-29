@@ -4,10 +4,10 @@
 // Local files are kept as a backup. A file that fails stays local and is reported, and running again retries it.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import mariadb from 'mariadb';
+import pg from 'pg';
 import { config } from '../src/app/config/index.js';
 import { uploadToCloudinary } from '../src/app/lib/cloudinary.js';
-import { mysqlConfig } from '../src/app/lib/databaseConfig.js';
+import { postgresConfig } from '../src/app/lib/databaseConfig.js';
 
 const COLUMNS: [table: string, column: string, type: string][] = [
   ['testimonials', 'videoUrl', 'text'],
@@ -15,9 +15,9 @@ const COLUMNS: [table: string, column: string, type: string][] = [
   ['testimonials', 'avatar', 'text'],
   ['services', 'image', 'text'],
   ['projects', 'image', 'text'],
-  ['projects', 'content', 'json'],
+  ['projects', 'content', 'jsonb'],
   ['case_studies', 'image', 'text'],
-  ['case_studies', 'content', 'json'],
+  ['case_studies', 'content', 'jsonb'],
   ['delivery_stories', 'image', 'text'],
   ['team_members', 'photo', 'text'],
   ['client_logos', 'logo', 'text'],
@@ -31,11 +31,12 @@ const VIDEO_FILE = /\.(mp4|webm)$/i;
 const main = async () => {
   if (!config.cloudinary && !dryRun) throw new Error('Set the CLOUDINARY_ keys in .env first');
 
-  const db = await mariadb.createConnection(mysqlConfig(config.DATABASE_URL, config.DATABASE_CA_CERT));
+  const db = new pg.Client(postgresConfig(config.DATABASE_URL));
+  await db.connect();
 
   const found = new Set<string>();
   for (const [table, column] of COLUMNS) {
-    const rows: { value: string }[] = await db.query(`SELECT CAST(\`${column}\` AS CHAR) AS value FROM \`${table}\` WHERE CAST(\`${column}\` AS CHAR) LIKE '%/uploads/%'`);
+    const { rows } = await db.query<{ value: string }>(`SELECT "${column}"::text AS value FROM "${table}" WHERE "${column}"::text LIKE '%/uploads/%'`);
     for (const { value } of rows) for (const match of value.matchAll(UPLOAD_PATH)) found.add(match[0]);
   }
 
@@ -56,16 +57,15 @@ const main = async () => {
 
     try {
       const url = await uploadToCloudinary(filePath, VIDEO_FILE.test(filePath) ? 'video' : 'image', config.cloudinary!);
-      await db.beginTransaction();
+      await db.query('BEGIN');
       for (const [table, column, type] of COLUMNS) {
         // A JSON column is updated as text and read back as JSON, so a path inside an article is replaced too
-        const value = type === 'json' ? `CAST(REPLACE(CAST(\`${column}\` AS CHAR), ?, ?) AS JSON)` : `REPLACE(\`${column}\`, ?, ?)`;
-        await db.query(`UPDATE \`${table}\` SET \`${column}\` = ${value} WHERE CAST(\`${column}\` AS CHAR) LIKE CONCAT('%', ?, '%')`, [webPath, url, webPath]);
+        await db.query(`UPDATE "${table}" SET "${column}" = replace("${column}"::text, $1, $2)::${type} WHERE "${column}"::text LIKE '%' || $1 || '%'`, [webPath, url]);
       }
-      await db.commit();
+      await db.query('COMMIT');
       console.log(`  moved: ${webPath} -> ${url}`);
     } catch (error) {
-      await db.rollback().catch(() => undefined);
+      await db.query('ROLLBACK').catch(() => undefined);
       console.error(`  failed: ${webPath}: ${(error as Error).message}`);
       failed.push(webPath);
     }

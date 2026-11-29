@@ -1,11 +1,11 @@
 # Niyamah Tech Operations Backend
 
-REST API for the Niyamah Tech Operations website: Express 5, TypeScript (ESM), Prisma 7, MySQL 8, Zod.
+REST API for the Niyamah Tech Operations website: Express 5, TypeScript (ESM), Prisma 7, PostgreSQL, Zod.
 
 ## Commands
 
 ```bash
-docker compose up -d     # MySQL on 127.0.0.1:3307
+docker compose up -d     # PostgreSQL 17 on 127.0.0.1:5440
 npm run dev              # API on :5000 with reload
 npm test                 # Integration tests against the separate niyamah_tech_operations_test database
 npm run typecheck
@@ -38,12 +38,14 @@ src/app/utils        catchAsync, sendResponse, content factories, validators
 - Input schemas use `z.strictObject`, so unknown fields are rejected rather than written to the database.
 - Never put `.default()` in a schema that is also `.partial()`: it overwrites stored values on PATCH. Let the database supply defaults.
 - Clear a nullable Json column with `nullableJson`. Prisma rejects a plain null there.
-- MySQL: a plain `String` is VARCHAR(191). Give longer text `@db.Text` or `@db.VarChar(n)`, and URLs `@db.VarChar(2048)`. Text comparisons
-  ignore case by default, so Prisma's `mode: 'insensitive'` does not exist here. The client connects through `@prisma/adapter-mariadb`.
-- Connections (`lib/databaseConfig.ts`, `lib/prisma.ts`): Aiven's free plan allows 46 connections and Vercel freezes a function after it
-  answers, so each function holds one connection, the pool drops idle ones after 5 seconds with `attachDatabasePool` keeping the
-  function awake that long, and every session tells MySQL to drop it after 30 idle seconds. Do not raise these without a bigger plan:
-  with the driver's defaults a burst of requests filled the server and the API could not connect for minutes.
+- PostgreSQL: a plain `String` is TEXT. The `@db.VarChar(n)` limits in the schema are kept on purpose. Text comparisons are
+  case-sensitive, so searches people type use `mode: 'insensitive'` (see the activity log). The client connects through
+  `@prisma/adapter-pg`; the schema's columns came over from MySQL in one migration, `20261129120000_init_postgres`.
+- Connections (`lib/databaseConfig.ts`, `lib/prisma.ts`): Vercel freezes a function after it answers, so each function holds one
+  connection (`DATABASE_CONNECTION_LIMIT`), and the `pg` pool drops idle ones after 5 seconds with `attachDatabasePool` keeping the
+  function awake that long. Do not raise these without checking the database plan's connection limit.
+- Demo content: `prisma/seed.ts` fills empty tables and unsaved site settings (contact, brand, images, navigation, options) with
+  demo data for fictional clients, with pictures in the website's `public/images`. Every value is edited in the admin panel.
 - Site settings (`module/site-setting`) hold one JSON row per key: contact, images, brand, homepage, navigation, options, languages
   and text. `contact.tradeLicense` and `contact.dbid` (Digital Business ID) are the registration numbers in the website's
   footer (empty hides them). `languages` maps the website's page
@@ -90,7 +92,7 @@ Uploads go through `module/upload`. With Cloudinary set under Email & Storage, o
 
 ## Deployment
 
-Hosted on Vercel through `api/index.js` and `vercel.json`, with the database on Aiven MySQL 8.4 (Singapore), verified with `DATABASE_CA_CERT`. See the README. On Vercel the disk is read-only, so
+Hosted on Vercel through `api/index.js` and `vercel.json`, with the database on Prisma Postgres (`DATABASE_URL` with `?sslmode=require`). See the README. On Vercel the disk is read-only, so
 `module/upload` receives files in the temporary folder and sends them to Vercel Blob without Cloudinary. Keep `.vercelignore` up to
 date: the CLI does not read `.gitignore`, and an uploaded `.env` would be loaded in production.
 

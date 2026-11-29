@@ -15,8 +15,6 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
   DATABASE_URL: z.string().min(1),
-  // The PEM certificate of the database host's own authority, for hosts like Aiven. \\n in a one-line value is read as a line break.
-  DATABASE_CA_CERT: optionalEnv,
   // Connections each running copy of the API may hold. Copies times this must stay under the host's limit.
   // On Vercel each copy is one frozen-between-requests function, so 1 keeps inside small hosted plans. A long-running server
   // (a VPS) serves many requests at once from one process, so it gets a real pool.

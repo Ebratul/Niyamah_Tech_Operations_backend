@@ -1,25 +1,22 @@
 services:
-  mysql:
-    image: mysql:8.4
-    container_name: niyamah-tech-operations-mysql
+  postgres:
+    image: postgres:17-alpine
+    container_name: niyamah-tech-operations-postgres
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-niyamah_tech_operations_root_local}
-      MYSQL_DATABASE: niyamah_tech_operations
-      MYSQL_USER: niyamah_tech_operations
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-niyamah_tech_operations_local}
-    # utf8mb4 holds Bangla and emoji. The test suite creates its own niyamah_tech_operations_test database, so the app user may create databases locally.
-    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_0900_ai_ci']
+      POSTGRES_USER: niyamah_tech_operations
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-niyamah_tech_operations_local}
+      POSTGRES_DB: niyamah_tech_operations
+    # The test suite creates its own niyamah_tech_operations_test database next to this one.
     ports:
-      - "127.0.0.1:3307:3306"
+      - "127.0.0.1:5440:5432"
     volumes:
-      - niyamah-tech-operations-mysql-data:/var/lib/mysql
-      - ./docker/mysql-init.sql:/docker-entrypoint-initdb.d/grants.sql:ro
+      - niyamah-tech-operations-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: ["CMD-SHELL", "pg_isready -U niyamah_tech_operations -d niyamah_tech_operations"]
       interval: 5s
       timeout: 5s
-      retries: 20
+      retries: 10
 
 volumes:
-  niyamah-tech-operations-mysql-data:
+  niyamah-tech-operations-postgres-data:

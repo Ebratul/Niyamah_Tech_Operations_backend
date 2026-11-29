@@ -1,13 +1,13 @@
 # Niyamah Tech Operations Backend
 
 The REST API behind the **[Niyamah Tech Operations](https://niyamah.com)** website and its admin panel. Built with Express 5,
-TypeScript, Prisma 7 and MySQL 8, and deployed on Vercel.
+TypeScript, Prisma 7 and PostgreSQL, and deployed on Vercel.
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma)
-![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-Vitest-6E9F18?logo=vitest&logoColor=white)
 
 ## The Niyamah Tech Operations Platform
@@ -15,7 +15,7 @@ TypeScript, Prisma 7 and MySQL 8, and deployed on Vercel.
 | Repository | Role |
 | --- | --- |
 | [Niyamah_Tech_Operations_frontend](https://github.com/Ebratul/Niyamah_Tech_Operations_frontend) | Public website and admin panel, Next.js on Vercel |
-| **Niyamah_Tech_Operations_backend** (this one) | REST API, Express + Prisma + MySQL |
+| **Niyamah_Tech_Operations_backend** (this one) | REST API, Express + Prisma + PostgreSQL |
 | [Niyamah_Tech_Operations_rag_agent](https://github.com/Ebratul/Niyamah_Tech_Operations_rag_agent) | AI service: chat assistant, blog writer, search index |
 
 ## Features
@@ -42,7 +42,7 @@ Requires Node.js 22 or newer and Docker.
 ```bash
 npm install
 cp .env.example .env          # then set JWT_SECRET and ADMIN_PASSWORD
-docker compose up -d          # MySQL on 127.0.0.1:3307
+docker compose up -d          # PostgreSQL 17 on 127.0.0.1:5440
 npm run db:deploy
 npm run db:seed               # first admin account and starter content
 npm run dev                   # http://localhost:5000
@@ -67,7 +67,7 @@ See [.env.example](.env.example) for every variable with a short explanation. Th
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | `mysql://` address. Add `DATABASE_CA_CERT` for hosts with their own certificate authority, such as Aiven |
+| `DATABASE_URL` | `postgresql://` address. Hosted databases such as Prisma Postgres need `?sslmode=require` |
 | `JWT_SECRET` | At least 32 random characters: `openssl rand -hex 32` |
 | `CORS_ORIGINS` | The website's address, comma separated |
 | `AI_SECRETS_KEY` | Encrypts passwords and keys saved in the admin panel. Changing it makes them unreadable |
@@ -182,7 +182,7 @@ tests/             Vitest integration tests
 
 ### Hostinger VPS (one server for everything)
 
-[deploy/hostinger](deploy/hostinger/README.md) sets up the website, the API, the AI service and MySQL on one Ubuntu
+[deploy/hostinger](deploy/hostinger/README.md) sets up the website, the API, the AI service and PostgreSQL on one Ubuntu
 server behind Nginx with HTTPS, in one command, and updates it with another:
 
 ```bash
@@ -202,14 +202,13 @@ time limit and the nightly cron are in `vercel.json`.
 vercel deploy --prod
 ```
 
-- Set `DATABASE_URL` (add `?ssl-mode=REQUIRED` for TLS) and, for a host with its own certificate authority such as Aiven,
-  `DATABASE_CA_CERT`. The connection is always verified.
+- Set `DATABASE_URL` to the Prisma Postgres address, with `?sslmode=require`. The connection is verified.
 - Each running copy holds at most `DATABASE_CONNECTION_LIMIT` connections (default 1), closes idle ones after 5 seconds,
-  and MySQL drops any connection idle for 30 seconds. This keeps well inside small hosted plans while Vercel freezes idle
+  with the function kept awake until they are closed. This keeps well inside small hosted plans while Vercel freezes idle
   functions.
 - Also set `JWT_SECRET`, `CORS_ORIGINS`, `TRUST_PROXY_HOPS=1`, `AI_SECRETS_KEY` and, for AI, `AGENT_URL`,
   `AGENT_SHARED_SECRET` and `CRON_SECRET`. Do not set `NODE_ENV`; Vercel sets it at runtime.
-- Run migrations from your machine: `DATABASE_URL=<mysql address> npm run db:deploy`, then `npm run db:seed` once.
+- Run migrations from your machine: `DATABASE_URL=<postgresql address> npm run db:deploy`, then `npm run db:seed` once. The Vercel build also runs both.
 - Without Cloudinary, uploads go to Vercel Blob (`BLOB_READ_WRITE_TOKEN`). Vercel limits a request body to 4.5 MB.
 - `.vercelignore` keeps `.env` and `uploads/` out of the upload. The Vercel CLI does not read `.gitignore`, so keep it up
   to date.
@@ -222,7 +221,7 @@ the database, which only stores paths to the files:
 
 ```bash
 rsync -avz user@your-server:/var/www/niyamah-tech-operations/uploads/ ./backup/uploads/
-ssh user@your-server 'mysqldump --single-transaction niyamah_tech_operations' > ./backup/niyamah-tech-operations.sql
+ssh user@your-server 'sudo -u postgres pg_dump --format=custom niyamah_tech_operations' > ./backup/niyamah-tech-operations.dump
 ```
 
 ### Moving Uploads to Cloudinary
