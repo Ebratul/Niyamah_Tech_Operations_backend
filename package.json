@@ -1,8 +1,8 @@
 {
-  "name": "webnion-backend",
+  "name": "niyamah-tech-operations-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "REST API for the Webnion website",
+  "description": "REST API for the Niyamah Tech Operations website",
   "type": "module",
   "engines": {
     "node": ">=22"

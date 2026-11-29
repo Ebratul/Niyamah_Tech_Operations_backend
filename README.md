@@ -1,6 +1,6 @@
-# Webnion Backend
+# Niyamah Tech Operations Backend
 
-The REST API behind the **[Webnion](https://webnion.com)** website and its admin panel. Built with Express 5,
+The REST API behind the **[Niyamah Tech Operations](https://niyamah.com)** website and its admin panel. Built with Express 5,
 TypeScript, Prisma 7 and MySQL 8, and deployed on Vercel.
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=nodedotjs&logoColor=white)
@@ -10,13 +10,13 @@ TypeScript, Prisma 7 and MySQL 8, and deployed on Vercel.
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-Vitest-6E9F18?logo=vitest&logoColor=white)
 
-## The Webnion Platform
+## The Niyamah Tech Operations Platform
 
 | Repository | Role |
 | --- | --- |
-| [webnionfrontend](https://github.com/webnion/webnionfrontend) | Public website and admin panel, Next.js on Vercel |
-| **webnionbackend** (this one) | REST API, Express + Prisma + MySQL |
-| [webnion_rag_agent](https://github.com/webnion/webnion_rag_agent) | AI service: chat assistant, blog writer, search index |
+| [Niyamah_Tech_Operations_frontend](https://github.com/Ebratul/Niyamah_Tech_Operations_frontend) | Public website and admin panel, Next.js on Vercel |
+| **Niyamah_Tech_Operations_backend** (this one) | REST API, Express + Prisma + MySQL |
+| [Niyamah_Tech_Operations_rag_agent](https://github.com/Ebratul/Niyamah_Tech_Operations_rag_agent) | AI service: chat assistant, blog writer, search index |
 
 ## Features
 
@@ -31,7 +31,7 @@ TypeScript, Prisma 7 and MySQL 8, and deployed on Vercel.
 - **Email notifications** for every inquiry, through an SMTP server set in the admin panel.
 - **Uploads** of images and videos up to 300 MB. The file type is read from the file's own bytes, never its name, and
   files go to Cloudinary, Vercel Blob or the local disk.
-- **AI features** through the [AI service](https://github.com/webnion/webnion_rag_agent): the site assistant (streamed),
+- **AI features** through the [AI service](https://github.com/Ebratul/Niyamah_Tech_Operations_rag_agent): the site assistant (streamed),
   the admin assistant, AI Studio for blog posts, picture generation, a Pinecone search index and usage reports.
 - **Accounts and audit**: admin and editor roles, JWT sign-in, and an activity log of every change and sign-in.
 
@@ -54,7 +54,7 @@ npm run dev                   # http://localhost:5000
 | --- | --- |
 | `npm run dev` | API with reload on change |
 | `npm run build` / `npm start` | Compile and run the production build |
-| `npm test` | Integration tests against a separate `webnion_test` database, created automatically |
+| `npm test` | Integration tests against a separate `niyamah_tech_operations_test` database, created automatically |
 | `npm run typecheck` | TypeScript check |
 | `npm run db:migrate` | Create and apply a migration during development |
 | `npm run db:deploy` | Apply migrations to a database |
@@ -221,8 +221,8 @@ with an absolute `UPLOAD_DIR`, allow large bodies in Nginx (`client_max_body_siz
 the database, which only stores paths to the files:
 
 ```bash
-rsync -avz user@your-server:/var/www/webnion/uploads/ ./backup/uploads/
-ssh user@your-server 'mysqldump --single-transaction webnion' > ./backup/webnion.sql
+rsync -avz user@your-server:/var/www/niyamah-tech-operations/uploads/ ./backup/uploads/
+ssh user@your-server 'mysqldump --single-transaction niyamah_tech_operations' > ./backup/niyamah-tech-operations.sql
 ```
 
 ### Moving Uploads to Cloudinary
@@ -244,4 +244,4 @@ it.
 
 ## License
 
-Proprietary. © Webnion. All rights reserved.
+Proprietary. © Niyamah Tech Operations. All rights reserved.

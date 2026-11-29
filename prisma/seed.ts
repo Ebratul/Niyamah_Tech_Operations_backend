@@ -329,7 +329,7 @@ const pricingPlans = ordered([
 
 const faqs = ordered([
   {
-    question: t('What does Webnion specialize in?', 'Webnion মূলত কী নিয়ে কাজ করে?'),
+    question: t('What does Niyamah Tech Operations specialize in?', 'Niyamah Tech Operations মূলত কী নিয়ে কাজ করে?'),
     answer: t(
       'We design and develop custom websites, e-commerce stores, and web applications, and we add automation, AI, and tracking so your website supports marketing, sales, and daily operations.',
       'আমরা কাস্টম ওয়েবসাইট, ই-কমার্স স্টোর ও ওয়েব অ্যাপ্লিকেশন ডিজাইন ও ডেভেলপ করি। পাশাপাশি অটোমেশন, AI ও ট্র্যাকিং যুক্ত করি, যাতে আপনার ওয়েবসাইট মার্কেটিং, বিক্রি ও দৈনন্দিন কাজে সাহায্য করে।',
@@ -463,7 +463,7 @@ const seedAdmin = async () => {
   }
 
   await prisma.user.create({
-    data: { name: 'Webnion Admin', email, role: 'ADMIN', passwordHash: await bcrypt.hash(password, 12) },
+    data: { name: 'Niyamah Tech Operations Admin', email, role: 'ADMIN', passwordHash: await bcrypt.hash(password, 12) },
   });
   console.log(`Created admin user ${email}`);
 };

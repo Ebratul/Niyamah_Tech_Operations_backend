@@ -132,7 +132,7 @@ AiRouter.post(
   }),
 );
 
-// The records the assistant answers from, for checking the index and for the evaluation set in webnion_rag_agent/evals
+// The records the assistant answers from, for checking the index and for the evaluation set in Niyamah_Tech_Operations_rag_agent/evals
 AiRouter.get(
   '/index/documents',
   admin,

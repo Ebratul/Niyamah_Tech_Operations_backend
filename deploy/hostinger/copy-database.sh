@@ -6,13 +6,13 @@
 #
 # The source is only read. A copy of this server's database is saved first, so the step can be undone.
 # Afterwards, set AI_SECRETS_KEY in backend/.env to the old server's value, or saved AI keys and the email password
-# cannot be read, then restart the API: sudo -u webnion pm2 restart webnion-api
+# cannot be read, then restart the API: sudo -u niyamah_tech_operations pm2 restart niyamah-tech-operations-api
 
 set -euo pipefail
 
 SOURCE="${1:-}"
 CA_FILE="${2:-}"
-ROOT="${WEBNION_ROOT:-/var/www/webnion}"
+ROOT="${NIYAMAH_TECH_OPERATIONS_ROOT:-/var/www/niyamah-tech-operations}"
 say() { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
 fail() { printf '\n\033[1;31mError: %s\033[0m\n' "$*" >&2; exit 1; }
 
@@ -53,7 +53,7 @@ mysqldump --defaults-extra-file="$WORK/source.cnf" --single-transaction --routin
   --set-gtid-purged=OFF --default-character-set=utf8mb4 "$SRC_DB" > "$WORK/source.sql"
 echo "$(grep -c '^INSERT' "$WORK/source.sql" || true) insert statements read"
 
-BACKUP="/root/webnion-before-copy-$(date +%Y%m%d-%H%M%S).sql"
+BACKUP="/root/niyamah-tech-operations-before-copy-$(date +%Y%m%d-%H%M%S).sql"
 say "Saving this server's database to $BACKUP"
 mysqldump --defaults-extra-file="$WORK/target.cnf" --single-transaction --no-tablespaces --set-gtid-purged=OFF "$DST_DB" > "$BACKUP"
 chmod 600 "$BACKUP"
@@ -66,7 +66,7 @@ fi
 mysql --defaults-extra-file="$WORK/target.cnf" --default-character-set=utf8mb4 "$DST_DB" < "$WORK/source.sql"
 
 say 'Applying any newer migrations from this code'
-sudo -u webnion -H bash -lc "cd $ROOT/backend && npx prisma migrate deploy"
+sudo -u niyamah_tech_operations -H bash -lc "cd $ROOT/backend && npx prisma migrate deploy"
 
 say 'Checking'
 for table in users projects testimonials inquiries site_settings; do
@@ -77,7 +77,7 @@ cat <<EOF
 
 Copied. Next:
   1. Put the old server's AI_SECRETS_KEY in $ROOT/backend/.env
-  2. sudo -u webnion pm2 restart webnion-api
+  2. sudo -u niyamah_tech_operations pm2 restart niyamah-tech-operations-api
   3. Sign in to the admin panel with the old server's admin account
   4. Pictures uploaded on the old server keep loading from where they are (Vercel Blob or Cloudinary)
 To undo: mysql $DST_DB < $BACKUP

@@ -1,13 +1,13 @@
-# Webnion Backend
+# Niyamah Tech Operations Backend
 
-REST API for the Webnion website: Express 5, TypeScript (ESM), Prisma 7, MySQL 8, Zod.
+REST API for the Niyamah Tech Operations website: Express 5, TypeScript (ESM), Prisma 7, MySQL 8, Zod.
 
 ## Commands
 
 ```bash
 docker compose up -d     # MySQL on 127.0.0.1:3307
 npm run dev              # API on :5000 with reload
-npm test                 # Integration tests against the separate webnion_test database
+npm test                 # Integration tests against the separate niyamah_tech_operations_test database
 npm run typecheck
 npm run build && npm start
 npm run db:migrate       # Create and apply a migration in development

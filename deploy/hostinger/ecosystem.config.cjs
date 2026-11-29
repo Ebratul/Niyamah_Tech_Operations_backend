@@ -1,7 +1,7 @@
-// PM2 keeps the three Webnion apps running, restarts them if they stop, and starts them when the server boots.
+// PM2 keeps the three Niyamah Tech Operations apps running, restarts them if they stop, and starts them when the server boots.
 // Each app reads its own .env file from its folder. Only Nginx is reachable from the internet; the apps listen on
 // 127.0.0.1. deploy.sh uses this file; to use it by hand: pm2 startOrReload ecosystem.config.cjs
-const root = process.env.WEBNION_ROOT || '/var/www/webnion';
+const root = process.env.NIYAMAH_TECH_OPERATIONS_ROOT || '/var/www/niyamah-tech-operations';
 const logs = `${root}/logs`;
 
 const common = {
@@ -16,7 +16,7 @@ module.exports = {
   apps: [
     {
       ...common,
-      name: 'webnion-api',
+      name: 'niyamah-tech-operations-api',
       cwd: `${root}/backend`,
       script: 'dist/server.js',
       env: { NODE_ENV: 'production' },
@@ -26,7 +26,7 @@ module.exports = {
     },
     {
       ...common,
-      name: 'webnion-web',
+      name: 'niyamah-tech-operations-web',
       cwd: `${root}/frontend`,
       script: 'node_modules/next/dist/bin/next',
       args: 'start --hostname 127.0.0.1 --port 3000',
@@ -37,7 +37,7 @@ module.exports = {
     },
     {
       ...common,
-      name: 'webnion-agent',
+      name: 'niyamah-tech-operations-agent',
       cwd: `${root}/agent`,
       script: '.venv/bin/uvicorn',
       args: 'app.main:app --host 127.0.0.1 --port 8000 --workers 1',

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds and (re)starts the Webnion apps on the server. Run it after every update:
-#   sudo bash /var/www/webnion/backend/deploy/hostinger/deploy.sh --pull
+# Builds and (re)starts the Niyamah Tech Operations apps on the server. Run it after every update:
+#   sudo bash /var/www/niyamah-tech-operations/backend/deploy/hostinger/deploy.sh --pull
 #
 #   --pull   fetch the latest code of all three repositories first
 #   --seed   fill an empty database with the starter content and the first admin (setup-server.sh does this once)
@@ -10,8 +10,8 @@
 
 set -euo pipefail
 
-ROOT=/var/www/webnion
-APP_USER=webnion
+ROOT=/var/www/niyamah-tech-operations
+APP_USER=niyamah_tech_operations
 PULL=0
 SEED=0
 
@@ -66,7 +66,7 @@ say 'AI service: installing'
 as_app "cd $ROOT/agent && uv sync --frozen --no-dev"
 
 say 'Starting the API and the AI service'
-as_app "cd $HERE && WEBNION_ROOT=$ROOT pm2 startOrReload ecosystem.config.cjs --only webnion-api,webnion-agent --update-env"
+as_app "cd $HERE && NIYAMAH_TECH_OPERATIONS_ROOT=$ROOT pm2 startOrReload ecosystem.config.cjs --only niyamah-tech-operations-api,niyamah-tech-operations-agent --update-env"
 wait_for http://127.0.0.1:5000/health 'The API'
 wait_for http://127.0.0.1:8000/health 'The AI service'
 
@@ -74,7 +74,7 @@ say 'Website: installing and building'
 as_app "cd $ROOT/frontend && npm ci --no-audit --no-fund && npm run build"
 
 say 'Starting the website'
-as_app "cd $HERE && WEBNION_ROOT=$ROOT pm2 startOrReload ecosystem.config.cjs --only webnion-web --update-env"
+as_app "cd $HERE && NIYAMAH_TECH_OPERATIONS_ROOT=$ROOT pm2 startOrReload ecosystem.config.cjs --only niyamah-tech-operations-web --update-env"
 wait_for http://127.0.0.1:3000/en 'The website'
 as_app "pm2 save" >/dev/null
 

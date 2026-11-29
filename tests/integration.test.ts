@@ -39,8 +39,8 @@ const editor = { email: 'integrations-editor@test.dev', password: 'correct-horse
 let token = '';
 let editorToken = '';
 
-const mailBody = { host: 'smtp.gmail.com', port: 587, user: 'owner@gmail.com', password: 'abcd efgh ijkl mnop', fromName: 'Webnion', fromEmail: 'owner@gmail.com' };
-const mediaBody = { cloudName: 'webnion-cloud', apiKey: '123456789012345', apiSecret: 'aBcDeFgHiJkLmNoPqRsT-123', folder: 'webnion/site' };
+const mailBody = { host: 'smtp.gmail.com', port: 587, user: 'owner@gmail.com', password: 'abcd efgh ijkl mnop', fromName: 'Niyamah Tech Operations', fromEmail: 'owner@gmail.com' };
+const mediaBody = { cloudName: 'niyamah-tech-operations-cloud', apiKey: '123456789012345', apiSecret: 'aBcDeFgHiJkLmNoPqRsT-123', folder: 'niyamah-tech-operations/site' };
 
 beforeAll(async () => {
   await prisma.user.deleteMany({ where: { email: { in: [admin.email, editor.email] } } });
@@ -90,7 +90,7 @@ describe('email server settings', () => {
     const { password: _password, ...withoutPassword } = mailBody;
     await request(app).put(`${API}/integrations/mail`).set('Authorization', token).send({ ...withoutPassword, port: 465 }).expect(200);
     const server = await IntegrationService.mailServer();
-    expect(server).toMatchObject({ host: 'smtp.gmail.com', port: 465, password: mailBody.password, from: '"Webnion" <owner@gmail.com>' });
+    expect(server).toMatchObject({ host: 'smtp.gmail.com', port: 465, password: mailBody.password, from: '"Niyamah Tech Operations" <owner@gmail.com>' });
 
     // The public settings never carry it
     const settings = await request(app).get(`${API}/site-settings`).expect(200);
@@ -118,7 +118,7 @@ describe('email server settings', () => {
     await request(app).post(`${API}/integrations/mail/test`).set('Authorization', token).send({ to: 'me@example.com' }).expect(400);
     await request(app).put(`${API}/integrations/mail`).set('Authorization', token).send(mailBody).expect(200);
     await request(app).post(`${API}/integrations/mail/test`).set('Authorization', token).send({ to: 'me@example.com' }).expect(200);
-    expect(mail.sendMail).toHaveBeenCalledWith(expect.objectContaining({ to: 'me@example.com', from: '"Webnion" <owner@gmail.com>' }));
+    expect(mail.sendMail).toHaveBeenCalledWith(expect.objectContaining({ to: 'me@example.com', from: '"Niyamah Tech Operations" <owner@gmail.com>' }));
 
     const res = await request(app).delete(`${API}/integrations/mail`).set('Authorization', token).expect(200);
     expect(res.body.data.mail.source).toBe('none');
@@ -137,9 +137,9 @@ describe('media storage settings', () => {
   it('saves Cloudinary once it answers, and uploads use it', async () => {
     const res = await request(app).put(`${API}/integrations/media`).set('Authorization', token).send(mediaBody).expect(200);
     expect(ping).toHaveBeenCalledOnce();
-    expect(res.body.data.media).toMatchObject({ source: 'admin', target: 'cloudinary', cloudName: 'webnion-cloud', apiKeyHint: '••••2345', secretHint: '••••-123', hasSecret: true });
+    expect(res.body.data.media).toMatchObject({ source: 'admin', target: 'cloudinary', cloudName: 'niyamah-tech-operations-cloud', apiKeyHint: '••••2345', secretHint: '••••-123', hasSecret: true });
     expect(JSON.stringify(res.body)).not.toContain('aBcDeFgH');
-    expect(await IntegrationService.mediaStorage()).toEqual({ cloudName: 'webnion-cloud', apiKey: mediaBody.apiKey, apiSecret: mediaBody.apiSecret, folder: 'webnion/site' });
+    expect(await IntegrationService.mediaStorage()).toEqual({ cloudName: 'niyamah-tech-operations-cloud', apiKey: mediaBody.apiKey, apiSecret: mediaBody.apiSecret, folder: 'niyamah-tech-operations/site' });
 
     // Saving again with the key and secret left empty keeps them
     await request(app).put(`${API}/integrations/media`).set('Authorization', token).send({ ...mediaBody, apiKey: '', apiSecret: '', folder: 'other' }).expect(200);

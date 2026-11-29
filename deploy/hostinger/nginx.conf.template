@@ -1,4 +1,4 @@
-# Webnion on one server. setup-server.sh fills in the names and certbot adds HTTPS.
+# Niyamah Tech Operations on one server. setup-server.sh fills in the names and certbot adds HTTPS.
 # The apps listen on 127.0.0.1 only; the AI service (port 8000) is never exposed.
 
 # The website and the admin panel

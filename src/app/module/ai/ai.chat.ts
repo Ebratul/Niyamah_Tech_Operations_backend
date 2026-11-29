@@ -39,7 +39,7 @@ const assistantSettings = async (value: AiSettingsValue, locale: Locale, audienc
   const site = await SiteSettingService.get().catch(() => null);
   const contact = site?.contact ?? {};
   return {
-    site_name: String(site?.brand?.siteName || 'Webnion').slice(0, 60),
+    site_name: String(site?.brand?.siteName || 'Niyamah Tech Operations').slice(0, 60),
     name: (value.assistant.name[locale] || value.assistant.name.en).slice(0, 60),
     tone: value.assistant.tone,
     // Staff in the admin panel have no use for the inquiry form

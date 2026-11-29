@@ -55,11 +55,11 @@ export const DEFAULT_SETTINGS: AiSettingsValue = {
   showInAdmin: true,
   features: { siteQa: true, chatInquiry: true, blogWriter: true, pictures: true },
   models: { chat: emptySlot(), writing: emptySlot(), image: emptySlot(), embedding: emptySlot() },
-  pinecone: { index: 'webnion', cloud: 'aws', region: 'us-east-1' },
-  langsmith: { project: 'webnion' },
+  pinecone: { index: 'niyamah-tech-operations', cloud: 'aws', region: 'us-east-1' },
+  langsmith: { project: 'niyamah-tech-operations' },
   limits: { messagesPerVisitorPerDay: 30, publicMessagesPerDay: 1000, blogsPerDay: 10, picturesPerBlog: 3, picturesPerDay: 30, maxReplyTokens: 600 },
   assistant: {
-    name: { en: 'Webnion Assistant', bn: 'ওয়েবনিয়ন অ্যাসিস্ট্যান্ট' },
+    name: { en: 'Niyamah Tech Operations Assistant', bn: 'Niyamah Tech Operations অ্যাসিস্ট্যান্ট' },
     greeting: {
       en: "Hi! Ask me about our services, prices or past projects. I can also pass your project details to the team.",
       bn: 'হ্যালো! আমাদের সার্ভিস, দাম বা আগের প্রজেক্ট নিয়ে জিজ্ঞেস করুন। চাইলে আপনার প্রজেক্টের তথ্য টিমের কাছে পৌঁছে দিতে পারি।',

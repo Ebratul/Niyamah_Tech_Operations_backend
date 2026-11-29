@@ -1,19 +1,19 @@
 services:
   mysql:
     image: mysql:8.4
-    container_name: webnion-mysql
+    container_name: niyamah-tech-operations-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-webnion_root_local}
-      MYSQL_DATABASE: webnion
-      MYSQL_USER: webnion
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-webnion_local}
-    # utf8mb4 holds Bangla and emoji. The test suite creates its own webnion_test database, so the app user may create databases locally.
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-niyamah_tech_operations_root_local}
+      MYSQL_DATABASE: niyamah_tech_operations
+      MYSQL_USER: niyamah_tech_operations
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-niyamah_tech_operations_local}
+    # utf8mb4 holds Bangla and emoji. The test suite creates its own niyamah_tech_operations_test database, so the app user may create databases locally.
     command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_0900_ai_ci']
     ports:
       - "127.0.0.1:3307:3306"
     volumes:
-      - webnion-mysql-data:/var/lib/mysql
+      - niyamah-tech-operations-mysql-data:/var/lib/mysql
       - ./docker/mysql-init.sql:/docker-entrypoint-initdb.d/grants.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
@@ -22,4 +22,4 @@ services:
       retries: 20
 
 volumes:
-  webnion-mysql-data:
+  niyamah-tech-operations-mysql-data:

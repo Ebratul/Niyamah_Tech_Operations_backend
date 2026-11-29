@@ -385,7 +385,7 @@ describe('site settings', () => {
 
   it('saves the brand and hidden homepage sections, and refuses a colour that is not a hex code', async () => {
     const token = `Bearer ${await loginAs()}`;
-    const brand = { siteName: 'Webnion', primaryColor: '#1A73E8', logoOnDark: '/images/brand/logo-white.png', logoOnLight: '/images/brand/logo-dark.png', favicon: null, shareImage: null, defaultTheme: 'dark' };
+    const brand = { siteName: 'Niyamah Tech Operations', primaryColor: '#1A73E8', logoOnDark: '/images/brand/logo-white.png', logoOnLight: '/images/brand/logo-dark.png', favicon: null, shareImage: null, defaultTheme: 'dark' };
     await request(app).patch(`${API}/site-settings`).set('Authorization', token).send({ brand, homepage: { hidden: ['process'] } }).expect(200);
     const res = await request(app).get(`${API}/site-settings`).expect(200);
     expect(res.body.data.brand.primaryColor).toBe('#1a73e8');
@@ -402,7 +402,7 @@ describe('site settings', () => {
       headerButton: { href: '/contact' },
       footerQuick: [{ label: t('Blog'), href: 'https://example.com/blog' }],
       footerServices: [],
-      socials: [{ network: 'youtube', url: 'https://youtube.com/@webnion' }],
+      socials: [{ network: 'youtube', url: 'https://youtube.com/@niyamah-tech-operations' }],
       offices: [{ name: t('Dhaka'), address: t('Road 5') }],
     };
     const options = { whatsappButton: false, inquiryEmails: ['sales@example.com'], budgets: [t('Under $500')] };
@@ -492,7 +492,7 @@ describe('activity log', () => {
   it('shows the address the admin panel passes on, and ignores one that is not an address', async () => {
     const token = `Bearer ${await loginAs()}`;
     const ipOf = async (forwarded: string) => {
-      await request(app).post(`${API}/auth/login`).set('x-webnion-client-ip', forwarded).send({ email: 'ip-test@test.dev', password: 'wrong-password-1' }).expect(401);
+      await request(app).post(`${API}/auth/login`).set('x-niyamah-tech-operations-client-ip', forwarded).send({ email: 'ip-test@test.dev', password: 'wrong-password-1' }).expect(401);
       return (await request(app).get(`${API}/activity-logs?limit=1&action=LOGIN_FAILED`).set('Authorization', token)).body.data.items[0].ip as string;
     };
     expect(await ipOf('203.0.113.9')).toBe('203.0.113.9');

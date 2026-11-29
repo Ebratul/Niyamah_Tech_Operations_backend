@@ -29,14 +29,14 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
-  MAIL_FROM: z.string().default('Webnion <hello@webnion.com>'),
-  INQUIRY_NOTIFY_TO: z.string().default('hello@webnion.com'),
+  MAIL_FROM: z.string().default('Niyamah Tech Operations <hello@niyamah.com>'),
+  INQUIRY_NOTIFY_TO: z.string().default('hello@niyamah.com'),
   UPLOAD_DIR: z.string().default('uploads'),
   CLOUDINARY_CLOUD_NAME: optionalEnv,
   CLOUDINARY_API_KEY: optionalEnv,
   CLOUDINARY_API_SECRET: optionalEnv,
-  CLOUDINARY_FOLDER: z.string().trim().min(1).default('webnion'),
-  // The Python AI service (webnion_rag_agent). Without these the AI features stay off.
+  CLOUDINARY_FOLDER: z.string().trim().min(1).default('niyamah-tech-operations'),
+  // The Python AI service (Niyamah_Tech_Operations_rag_agent). Without these the AI features stay off.
   AGENT_URL: optionalEnv,
   AGENT_SHARED_SECRET: optionalEnv.refine((value) => !value || value.length >= 32, 'AGENT_SHARED_SECRET must be at least 32 characters'),
   // Encrypts the provider keys saved in AI Settings. At least 32 characters; changing it makes saved keys unreadable.

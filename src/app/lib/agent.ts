@@ -34,7 +34,7 @@ export const agentErrorMessage = (code: string | undefined, fallback?: string) =
 const sign = (secret: string, timestamp: string, nonce: string, path: string, body: string) =>
   createHmac('sha256', secret).update(`${timestamp}.${nonce}.POST.${path}.${createHash('sha256').update(body).digest('hex')}`).digest('hex');
 
-// Every call to the AI service is signed (see webnion_rag_agent/app/security.py). Keys travel only inside these requests.
+// Every call to the AI service is signed (see Niyamah_Tech_Operations_rag_agent/app/security.py). Keys travel only inside these requests.
 export const agentFetch = async (path: string, payload: unknown, { timeoutMs = 60_000, signal }: { timeoutMs?: number; signal?: AbortSignal } = {}) => {
   if (!config.agent) throw new AgentError(503, 'The AI service is not connected. Set AGENT_URL and AGENT_SHARED_SECRET on the server.', 'not_connected');
   const url = new URL(`${config.agent.url}${path}`);
@@ -49,9 +49,9 @@ export const agentFetch = async (path: string, payload: unknown, { timeoutMs = 6
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Webnion-Timestamp': timestamp,
-        'X-Webnion-Nonce': nonce,
-        'X-Webnion-Signature': sign(config.agent.secret, timestamp, nonce, url.pathname, body),
+        'X-Niyamah-Tech-Operations-Timestamp': timestamp,
+        'X-Niyamah-Tech-Operations-Nonce': nonce,
+        'X-Niyamah-Tech-Operations-Signature': sign(config.agent.secret, timestamp, nonce, url.pathname, body),
       },
       body,
       signal: AbortSignal.any(signals),

@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# One-time setup of a fresh Ubuntu 22.04 or 24.04 server (a Hostinger VPS) for the whole Webnion platform: the website,
+# One-time setup of a fresh Ubuntu 22.04 or 24.04 server (a Hostinger VPS) for the whole Niyamah Tech Operations platform: the website,
 # the API, the AI service and MySQL, behind Nginx with free HTTPS certificates. Safe to run again: anything already done
 # is left as it is, and existing .env files and database passwords are never replaced.
 #
 # Before running it, clone the three repositories (see README.md in this folder):
-#   /var/www/webnion/frontend   webnionfrontend
-#   /var/www/webnion/backend    webnionbackend
-#   /var/www/webnion/agent      webnion_rag_agent
+#   /var/www/niyamah-tech-operations/frontend   Niyamah_Tech_Operations_frontend
+#   /var/www/niyamah-tech-operations/backend    Niyamah_Tech_Operations_backend
+#   /var/www/niyamah-tech-operations/agent      Niyamah_Tech_Operations_rag_agent
 #
 # Usage, as root:
-#   bash setup-server.sh --domain webnion.com --api-domain api.webnion.com --email you@webnion.com [--with-www] [--no-ssl] [--firewall]
+#   bash setup-server.sh --domain niyamah.com --api-domain api.niyamah.com --email you@niyamah.com [--with-www] [--no-ssl] [--firewall]
 
 set -euo pipefail
 
-ROOT=/var/www/webnion
-APP_USER=webnion
+ROOT=/var/www/niyamah-tech-operations
+APP_USER=niyamah_tech_operations
 DOMAIN=''
 API_DOMAIN=''
 EMAIL=''
@@ -39,9 +39,9 @@ say() { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
 fail() { printf '\n\033[1;31mError: %s\033[0m\n' "$*" >&2; exit 1; }
 
 [[ $EUID -eq 0 ]] || fail 'Run this as root, for example: sudo bash setup-server.sh ...'
-[[ -n "$DOMAIN" && -n "$API_DOMAIN" ]] || fail 'Give --domain and --api-domain, for example --domain webnion.com --api-domain api.webnion.com'
+[[ -n "$DOMAIN" && -n "$API_DOMAIN" ]] || fail 'Give --domain and --api-domain, for example --domain niyamah.com --api-domain api.niyamah.com'
 [[ $SSL -eq 0 || -n "$EMAIL" ]] || fail 'Give --email for the HTTPS certificate notices, or --no-ssl to add HTTPS later'
-[[ "$DOMAIN" =~ ^[a-z0-9.-]+\.[a-z]{2,}$ && "$API_DOMAIN" =~ ^[a-z0-9.-]+\.[a-z]{2,}$ ]] || fail 'Domains must be plain names such as webnion.com, without https:// or a slash'
+[[ "$DOMAIN" =~ ^[a-z0-9.-]+\.[a-z]{2,}$ && "$API_DOMAIN" =~ ^[a-z0-9.-]+\.[a-z]{2,}$ ]] || fail 'Domains must be plain names such as niyamah.com, without https:// or a slash'
 for app in frontend backend agent; do
   [[ -d "$ROOT/$app/.git" ]] || fail "$ROOT/$app is missing. Clone the repositories first (README.md, step 2)."
 done
@@ -83,20 +83,20 @@ sudo -u "$APP_USER" git config --global --add safe.directory '*' 2>/dev/null || 
 
 say 'Setting up MySQL'
 service_up mysql
-DB_FILE=/root/webnion-mysql.txt
-if mysql -N -e "SELECT 1 FROM mysql.user WHERE user='webnion' AND host='localhost'" | grep -q 1; then
-  echo "The webnion MySQL user already exists; its password is in $DB_FILE"
+DB_FILE=/root/niyamah-tech-operations-mysql.txt
+if mysql -N -e "SELECT 1 FROM mysql.user WHERE user='niyamah_tech_operations' AND host='localhost'" | grep -q 1; then
+  echo "The niyamah_tech_operations MySQL user already exists; its password is in $DB_FILE"
   DB_PASSWORD="$(sed -n 's/^password=//p' "$DB_FILE" 2>/dev/null || true)"
 else
   DB_PASSWORD="$(openssl rand -hex 24)"
-  mysql -e "CREATE DATABASE IF NOT EXISTS webnion CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-            CREATE USER 'webnion'@'localhost' IDENTIFIED BY '$DB_PASSWORD';
-            GRANT ALL PRIVILEGES ON webnion.* TO 'webnion'@'localhost';
+  mysql -e "CREATE DATABASE IF NOT EXISTS niyamah_tech_operations CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+            CREATE USER 'niyamah_tech_operations'@'localhost' IDENTIFIED BY '$DB_PASSWORD';
+            GRANT ALL PRIVILEGES ON niyamah_tech_operations.* TO 'niyamah_tech_operations'@'localhost';
             FLUSH PRIVILEGES;"
   umask 077
-  printf 'user=webnion\npassword=%s\ndatabase=webnion\n' "$DB_PASSWORD" > "$DB_FILE"
+  printf 'user=niyamah_tech_operations\npassword=%s\ndatabase=niyamah_tech_operations\n' "$DB_PASSWORD" > "$DB_FILE"
   umask 022
-  echo "Created the webnion database and user. The password is saved in $DB_FILE (root only)."
+  echo "Created the niyamah_tech_operations database and user. The password is saved in $DB_FILE (root only)."
 fi
 
 say 'Writing the .env files (existing ones are kept)'
@@ -112,7 +112,7 @@ if [[ ! -f "$ROOT/backend/.env" ]]; then
   cat > "$ROOT/backend/.env" <<EOF
 NODE_ENV=production
 PORT=5000
-DATABASE_URL=mysql://webnion:${DB_PASSWORD}@127.0.0.1:3306/webnion
+DATABASE_URL=mysql://niyamah_tech_operations:${DB_PASSWORD}@127.0.0.1:3306/niyamah_tech_operations
 DATABASE_CONNECTION_LIMIT=10
 CORS_ORIGINS=${CORS}
 TRUST_PROXY_HOPS=1
@@ -157,8 +157,8 @@ chmod 600 "$ROOT/backend/.env" "$ROOT/frontend/.env.production.local" "$ROOT/age
 say 'Configuring Nginx'
 SITE_NAMES="$DOMAIN"
 if [[ $WITH_WWW -eq 1 ]]; then SITE_NAMES="$DOMAIN www.$DOMAIN"; fi
-sed -e "s/__SITE_NAMES__/$SITE_NAMES/g" -e "s/__API_DOMAIN__/$API_DOMAIN/g" "$HERE/nginx.conf.template" > /etc/nginx/sites-available/webnion.conf
-ln -sf /etc/nginx/sites-available/webnion.conf /etc/nginx/sites-enabled/webnion.conf
+sed -e "s/__SITE_NAMES__/$SITE_NAMES/g" -e "s/__API_DOMAIN__/$API_DOMAIN/g" "$HERE/nginx.conf.template" > /etc/nginx/sites-available/niyamah-tech-operations.conf
+ln -sf /etc/nginx/sites-available/niyamah-tech-operations.conf /etc/nginx/sites-enabled/niyamah-tech-operations.conf
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
 if has_systemd; then systemctl enable --now nginx && systemctl reload nginx; else (service nginx status >/dev/null && service nginx reload) || service nginx start; fi

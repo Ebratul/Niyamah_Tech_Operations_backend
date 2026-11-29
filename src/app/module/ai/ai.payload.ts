@@ -36,7 +36,7 @@ export const usesPinecone = (value: AiSettingsValue) => indexReady(value) && val
 export const retrievalConfig = (value: AiSettingsValue, documents: () => Promise<AiDocument[]>) =>
   usesPinecone(value) ? Promise.resolve({ embedding: modelConfig(value, 'embedding'), pinecone: pineconeConfig(value) }) : documents().then((items) => ({ documents: items }));
 
-export const siteName = async () => String((await SiteSettingService.get().catch(() => null))?.brand?.siteName || 'Webnion').slice(0, 60);
+export const siteName = async () => String((await SiteSettingService.get().catch(() => null))?.brand?.siteName || 'Niyamah Tech Operations').slice(0, 60);
 
 // A rough colour name for the brand colour: picture models follow "violet" far better than "#8224e3"
 const colourName = (hex: string) => {

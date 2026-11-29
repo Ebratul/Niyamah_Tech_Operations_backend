@@ -1,6 +1,6 @@
-# Deploying Webnion on a Hostinger VPS
+# Deploying Niyamah Tech Operations on a Hostinger VPS
 
-This folder puts the whole Webnion platform on one Hostinger VPS: the website, the admin panel, the API, the AI service
+This folder puts the whole Niyamah Tech Operations platform on one Hostinger VPS: the website, the admin panel, the API, the AI service
 and the MySQL database, behind Nginx with free HTTPS certificates from Let's Encrypt.
 
 ```mermaid
@@ -32,7 +32,7 @@ Only Nginx is reachable from the internet. The apps listen on `127.0.0.1`, and t
 - A Hostinger **VPS** (KVM 1 works for a small site; KVM 2 gives room for traffic and AI Studio) with the plain
   **Ubuntu 24.04** template. Shared "Web Hosting" plans cannot run the Python AI service or a long-running Node server.
 - A domain, with access to its DNS records.
-- A GitHub account that can read the three repositories under the `webnion` organisation.
+- A GitHub account that can read the three repositories under the `Ebratul` account.
 
 ## 1. Point the Domain to the Server
 
@@ -52,7 +52,7 @@ In hPanel → VPS → **Browser terminal**, or from your computer with `ssh root
 
 ```bash
 apt-get update && apt-get install -y git
-mkdir -p /var/www/webnion && cd /var/www/webnion
+mkdir -p /var/www/niyamah-tech-operations && cd /var/www/niyamah-tech-operations
 ```
 
 The repositories are private, so GitHub asks for a user name and a password. Use your GitHub user name and, as the
@@ -60,9 +60,9 @@ password, a **fine-grained personal access token** (GitHub → Settings → Deve
 read access to *Contents* of the three repositories:
 
 ```bash
-git clone https://github.com/webnion/webnionfrontend.git frontend
-git clone https://github.com/webnion/webnionbackend.git backend
-git clone https://github.com/webnion/webnion_rag_agent.git agent
+git clone https://github.com/Ebratul/Niyamah_Tech_Operations_frontend.git frontend
+git clone https://github.com/Ebratul/Niyamah_Tech_Operations_backend.git backend
+git clone https://github.com/Ebratul/Niyamah_Tech_Operations_rag_agent.git agent
 git config --global credential.helper store   # remembers the token for later updates
 ```
 
@@ -73,7 +73,7 @@ The folder names `frontend`, `backend` and `agent` matter: the scripts look for 
 Replace the domain and email with your own:
 
 ```bash
-bash /var/www/webnion/backend/deploy/hostinger/setup-server.sh \
+bash /var/www/niyamah-tech-operations/backend/deploy/hostinger/setup-server.sh \
   --domain example.com --api-domain api.example.com --email you@example.com --with-www
 ```
 
@@ -89,8 +89,8 @@ bash /var/www/webnion/backend/deploy/hostinger/setup-server.sh \
 It takes 5 to 10 minutes. At the end it prints the addresses and the first admin's email and password. It:
 
 1. Installs Nginx, MySQL 8, Node.js 22, PM2, uv and Certbot.
-2. Creates a `webnion` system user; the apps run as this user, never as root.
-3. Creates the `webnion` database and a MySQL user with a random password (saved in `/root/webnion-mysql.txt`).
+2. Creates a `niyamah_tech_operations` system user; the apps run as this user, never as root.
+3. Creates the `niyamah_tech_operations` database and a MySQL user with a random password (saved in `/root/niyamah-tech-operations-mysql.txt`).
 4. Writes `backend/.env`, `frontend/.env.production.local` and `agent/.env` with new random secrets. Existing files are
    never replaced, so the script is safe to run again.
 5. Builds the apps, applies the database migrations, fills the empty database with starter content and the first admin,
@@ -105,19 +105,19 @@ Open `https://example.com/admin`, sign in, and change the admin password under *
 To move the existing site instead of starting from the starter content, copy the database from its current host:
 
 ```bash
-bash /var/www/webnion/backend/deploy/hostinger/copy-database.sh 'mysql://USER:PASSWORD@HOST:PORT/DATABASE' /root/ca.pem
+bash /var/www/niyamah-tech-operations/backend/deploy/hostinger/copy-database.sh 'mysql://USER:PASSWORD@HOST:PORT/DATABASE' /root/ca.pem
 ```
 
 The CA file is optional; Aiven offers it as "CA certificate" on the service page. The script reads the old database only,
 saves a backup of the server's database first, then replaces it and applies any newer migrations. Afterwards:
 
-1. Put the old server's `AI_SECRETS_KEY` into `/var/www/webnion/backend/.env`. Saved AI keys and the email password are
+1. Put the old server's `AI_SECRETS_KEY` into `/var/www/niyamah-tech-operations/backend/.env`. Saved AI keys and the email password are
    encrypted with it and cannot be read with a new one.
-2. `sudo -u webnion pm2 restart webnion-api`
+2. `sudo -u niyamah_tech_operations pm2 restart niyamah-tech-operations-api`
 3. Sign in with the old admin account.
 
 Pictures and videos uploaded before the move keep loading from where they are (Vercel Blob or Cloudinary). New uploads are
-stored in `/var/www/webnion/uploads` unless Cloudinary is set under **Settings → Email & Storage**.
+stored in `/var/www/niyamah-tech-operations/uploads` unless Cloudinary is set under **Settings → Email & Storage**.
 
 ## 5. Finish in the Admin Panel
 
@@ -131,7 +131,7 @@ stored in `/var/www/webnion/uploads` unless Cloudinary is set under **Settings �
 After new code is pushed to GitHub:
 
 ```bash
-sudo bash /var/www/webnion/backend/deploy/hostinger/deploy.sh --pull
+sudo bash /var/www/niyamah-tech-operations/backend/deploy/hostinger/deploy.sh --pull
 ```
 
 It pulls all three repositories, builds them, migrates the database and restarts the apps one by one. If a build fails,
@@ -141,10 +141,10 @@ the running version keeps serving.
 
 | Task | Command |
 | --- | --- |
-| App status | `sudo -u webnion pm2 status` |
-| Live logs | `sudo -u webnion pm2 logs` |
-| Restart one app | `sudo -u webnion pm2 restart webnion-api` (or `webnion-web`, `webnion-agent`) |
-| Log files | `/var/www/webnion/logs/` |
+| App status | `sudo -u niyamah_tech_operations pm2 status` |
+| Live logs | `sudo -u niyamah_tech_operations pm2 logs` |
+| Restart one app | `sudo -u niyamah_tech_operations pm2 restart niyamah-tech-operations-api` (or `niyamah-tech-operations-web`, `niyamah-tech-operations-agent`) |
+| Log files | `/var/www/niyamah-tech-operations/logs/` |
 | Renew certificates by hand | `certbot renew` |
 | Add HTTPS later | `certbot --nginx -d example.com -d api.example.com --redirect` |
 
@@ -153,8 +153,8 @@ the running version keeps serving.
 The database stores only the paths of uploaded files, so back up both together, for example every night from cron:
 
 ```bash
-mysqldump --single-transaction webnion | gzip > /root/backup/webnion-$(date +%F).sql.gz
-tar -czf /root/backup/uploads-$(date +%F).tgz -C /var/www/webnion uploads
+mysqldump --single-transaction niyamah_tech_operations | gzip > /root/backup/niyamah-tech-operations-$(date +%F).sql.gz
+tar -czf /root/backup/uploads-$(date +%F).tgz -C /var/www/niyamah-tech-operations uploads
 ```
 
 Hostinger's VPS snapshots (hPanel → VPS → Snapshots & Backups) are a good extra layer before big changes.
@@ -163,9 +163,9 @@ Hostinger's VPS snapshots (hPanel → VPS → Snapshots & Backups) are a good ex
 
 | Problem | Check |
 | --- | --- |
-| The site shows "502 Bad Gateway" | `sudo -u webnion pm2 status`; an app may be restarting. Then `pm2 logs` |
+| The site shows "502 Bad Gateway" | `sudo -u niyamah_tech_operations pm2 status`; an app may be restarting. Then `pm2 logs` |
 | Certificates were not issued | DNS must point to the server: `dig +short example.com`. Then run the certbot line above |
 | The inquiry form fails | `CORS_ORIGINS` in `backend/.env` must hold the site's exact address, with `https://` |
-| Uploads fail with "413" | Nginx's `client_max_body_size` is 300 MB in `/etc/nginx/sites-available/webnion.conf` |
+| Uploads fail with "413" | Nginx's `client_max_body_size` is 300 MB in `/etc/nginx/sites-available/niyamah-tech-operations.conf` |
 | The chat assistant does not answer | `curl http://127.0.0.1:8000/health`, and AI Settings in the admin panel |
 | Saved AI keys say they cannot be read | `AI_SECRETS_KEY` differs from the one they were saved with |

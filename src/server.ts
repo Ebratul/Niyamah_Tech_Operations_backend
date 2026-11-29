@@ -16,7 +16,7 @@ const shutdown = (signal: string) => {
 const start = async () => {
   await prisma.$connect();
   server = app.listen(config.PORT, () => {
-    console.log(`Webnion API listening on port ${config.PORT}`);
+    console.log(`Niyamah Tech Operations API listening on port ${config.PORT}`);
     // Cloudinary set in the admin panel (Email & Storage) takes priority over these
     console.log(`Uploads: ${config.cloudinary ? `Cloudinary from .env (${config.cloudinary.cloudName})` : `disk (${config.uploadDir})`}, database pool ${config.DATABASE_CONNECTION_LIMIT}`);
   });

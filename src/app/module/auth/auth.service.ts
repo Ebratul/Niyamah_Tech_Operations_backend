@@ -6,7 +6,7 @@ import { AppError } from '../../utils/AppError.js';
 import type { LoginInput } from './auth.interface.js';
 
 // Compared when the email is unknown so response time does not reveal which emails exist
-const DUMMY_HASH = bcrypt.hashSync('webnion-dummy-password', 10);
+const DUMMY_HASH = bcrypt.hashSync('niyamah-tech-operations-dummy-password', 10);
 
 const login = async ({ email, password }: LoginInput) => {
   const user = await prisma.user.findUnique({ where: { email } });
